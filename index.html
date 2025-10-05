@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ewon William — AI Engineer & Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Reset --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        html, body {
+            height: auto; 
+            min-height: 100%;
+            scroll-behavior: smooth;
+            color: #fff;
+        }
+        
+        /* Vanta Background Container (Fixed to Viewport) */
+        #vanta-halo-background {
+            position: fixed !important; 
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0; 
+        }
+        
+        /* Vanta Background Fix: Ensures content stays visible above Vanta canvas */
+        body > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Animations for Liquid Pulse and Zoom --- */
+        /* Define the liquid pulse animation */
+        @keyframes liquidPulse {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.02) rotate(-0.5deg); }
+            50% { transform: scale(0.98) rotate(0.5deg); }
+            75% { transform: scale(1.01) rotate(-0.2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* Class to trigger the liquid pulse */
+        .liquid-pulse {
+            animation: liquidPulse 0.4s ease-in-out;
+        }
+
+        /* --- Sections Fade-In CSS (Smooth Entrance) --- */
+        .hero-content, .glass-card {
+            /* Initial state for fade-in & parallax start */
+            opacity: 0;
+            transition: opacity 1s ease-out, transform 0.8s ease-out;
+            
+            /* Subtle 3D Transform and Shadow for iOS Look */
+            transform-style: preserve-3d;
+            
+            /* Initial state for parallax/fade: slightly offset, tilted, and scaled out (for CV) */
+            transform: translateY(50px) rotateX(1deg) scale(0.9); 
+            transform-origin: center center; /* NEW: for smooth scaling */
+            
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); 
+        }
+
+        .section-fade-in {
+            /* Final state: Visible and in place (used for Contact card) */
+            opacity: 1;
+            transform: translateY(0) rotateX(0deg) scale(1.0);
+        }
+
+        /* The CV card transform will be controlled by JavaScript on scroll */
+        #cv .glass-card.section-fade-in {
+            /* Maintain opacity, but let JS control the transform for parallax */
+            opacity: 1;
+            transition: opacity 1s ease-out; /* Only smooth opacity, transform is instant via scroll */
+        }
+
+
+        /* --- Glass Nav (3D CONVEX EFFECT) --- */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 30px;
+            padding: 12px 25px;
+            
+            background: rgba(255, 255, 255, 0.03); 
+            backdrop-filter: blur(25px) saturate(200%); 
+            border-radius: 20px;
+            
+            border: 1px solid rgba(255, 255, 255, 0.8); 
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.3), 
+                inset 0 0 10px rgba(255, 255, 255, 0.4), 
+                inset 0 -1px 3px rgba(0, 0, 0, 0.3); 
+
+            z-index: 10;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: .3s;
+        }
+        nav a:hover {
+            color: #8ec5fc;
+        }
+
+        /* --- Sections --- */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px 40px; 
+        }
+
+        /* --- Hero Content (3D CONVEX EFFECT) --- */
+        .hero-content {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.5), 
+                inset 0 0 15px rgba(255, 255, 255, 0.3), 
+                inset 0 -2px 5px rgba(0, 0, 0, 0.4); 
+
+            animation: glassGlow 8s ease-in-out infinite; 
+            text-align: center;
+            max-width: 600px;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ffffff, #8ec5fc, #e0c3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #d8e0ff;
+        }
+        .btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.15); 
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: .3s;
+        }
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: #000;
+        }
+        
+        /* --- CV & Contact glass cards (3D CONVEX EFFECT) --- */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 900px;
+            text-align: left; 
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.4), 
+                inset 0 0 10px rgba(255, 255, 255, 0.25), 
+                inset 0 -2px 4px rgba(0, 0, 0, 0.35); 
+        }
+        .glass-card h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            color: #8ec5fc;
+        }
+        .cv-item {
+            margin-bottom: 25px;
+            padding-left: 15px;
+            border-left: 3px solid #e0c3fc;
+        }
+        .cv-item strong {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        .cv-item p {
+            line-height: 1.6;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .contact-card p a {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            font-size: .9rem;
+            opacity: .8;
+        }
+
+        @keyframes glassGlow {
+            0% {
+                box-shadow: 0 0 40px rgba(142, 197, 252, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 60px rgba(142, 197, 252, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 40px rgba(142, 197, 252, 0.25);
+            }
+        }
+
+        @media(max-width:768px) {
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            nav {
+                gap: 20px;
+                padding: 10px 18px;
+            }
+            .glass-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="vanta-halo-background"></div>
+
+    <nav>
+        <a href="#hero">Home</a>
+        <a href="#cv">CV</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <h1>Ewon William</h1>
+            <p>AI Engineer | Data Scientist | Software Innovator</p>
+            <a href="#cv" class="btn">View My CV</a>
+        </div>
+    </section>
+
+    <section id="cv">
+        <div class="glass-card">
+            <h2>Curriculum Vitae</h2>
+            
+            <div class="cv-item">
+                <strong>Summary</strong>
+                <p>Computer Science undergraduate with a strong foundation in data science, artificial intelligence, and software 
+development, experienced in building solutions that align technical innovation with business strategy.
+• Strong foundation in Java, Python, R, HTML, JavaScript, CSS , React and SQL
+• Designed an AI-powered predictive maintenance platform (Python, TensorFlow, IoT) that achieved high fault-detection 
+accuracy while reducing delays and losses in pharmaceutical logistics.
+• Applied Agile methods in the Swift Bot robotics project, developing algorithms, flowcharts, and prototypes within a 
+collaborative team environment.
+• Strong knowledge of version control systems such as Git and GitHub, effectively managing project changes and 
+collaboration.
+• I proposed and presented a sustainable, advanced AI-powered solution for Belfast Port. This solution utilises Earth 
+observation for the European Space Agency, combining innovation with real-world problem-solving. Additionally, ESA 
+enabled me to become more confident by meeting and organising with CEOs of port agencies, technicians, and other 
+associates.</p>
+            </div>
+            
+            <div class="cv-item">
+                <strong>Education</strong>
+                <p><strong>BSc (Hons) Computer Science (Artificial Intelligence)</strong>Brunel University of London | Sep 2024 - Jun 2028</p><br>
+<p><strong>A-level Computer Science, Biology, Business Studies</strong>Sir George Monoux College | Sep 2022 - Jun 2024</p><br>
+<p><strong>8 GCSEs including Combined Science , Mathematics , Computer Science </strong> The 
+Cumberland community school | Sep 2018 - July 2022</p>
+            </div>
+
+            <div class="cv-item">
+                <strong>Technical Projects</strong>
+                <p><strong>AI Predictive Maintenance:</strong> Used Python, TensorFlow, and IoT data to design an AI-powered predictive maintenance platform.</p>
+                <p><strong>Swift Bot Robotics:</strong> Implemented core algorithms for task automation using Java in Eclipse IDE and Agile methodology.</p>
+                <p><strong>Oil and Gas Forecasting:</strong> Developed a machine learning model in Python/Google Colab and performed statistical analysis using SPSS.</p>
+            </div>
+            
+            <div class="cv-item">
+                <strong>Key Skills</strong>
+                <p>Java, Python, R, SQL, React, TensorFlow, Scikit-learn, SPSS, Git/GitHub, Web Development.</p>
+            </div>
+            
+            <div class="cv-item">
+                <strong>Interests</strong>
+                <p>Competitive local league cricketer, tournament chess player, and passionate about exploring emerging frameworks in AI and computational algorithms.</p>
+            </div>
+            
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="glass-card contact-card" style="text-align:center;">
+            <h2>Contact Me</h2>
+            <p>Email: <a href="mailto:ewonwilliam.d@gmail.com" style="color:#8ec5fc;">ewonwilliam.d@gmail.com</a></p>
+            <p>LinkedIn: <a href="https://www.linkedin.com/in/ewon-william-056a29330/" target="_blank" style="color:#8ec5fc;">linkedin.com/in/ewonwilliam</a></p>
+            <p>GitHub: <a href="https://github.com/" target="_blank" style="color:#8ec5fc;">github.com/ewonwilliam</a></p>
+        </div>
+    </section>
+
+    <footer>© 2025 Ewon William </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.halo.min.js"></script>
+    <script>
+    // VANTA.js HALO initialization with CUSTOMIZED PARAMETERS (Dark Blue)
+    VANTA.HALO({
+        el: "#vanta-halo-background", 
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        backgroundColor: 0x000053, // Very Dark Blue
+        baseColor: 0x00aaf,       // Vibrant Sky Blue/Cyan for Halos
+        size: 1.8,                 
+        amplitudeFactor: 1.8,      
+        xOffset: 0.15,             
+        yOffset: 0.20,
+        height: document.documentElement.scrollHeight 
+    });
+    
+    document.addEventListener("DOMContentLoaded", function() {
+        const heroContent = document.querySelector('.hero-content');
+        const cvSection = document.getElementById('cv');
+        const cvCard = document.querySelector('#cv .glass-card');
+        const homeLink = document.querySelector('nav a[href="#hero"]');
+        
+        // Elements for standard Intersection Observer fade-in (Hero and Contact sections)
+        const fadeInElements = document.querySelectorAll('.hero-content, #contact .glass-card');
+
+        // --- 1. Home Click Liquid Pulse Effect ---
+        homeLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Apply the liquid pulse animation
+            heroContent.classList.add('liquid-pulse');
+            
+            // Initiate smooth scroll
+            document.querySelector('#hero').scrollIntoView({ behavior: 'smooth' });
+
+            // Remove class after animation completes (0.4s)
+            setTimeout(() => {
+                heroContent.classList.remove('liquid-pulse');
+            }, 400);
+        });
+
+        // --- 2. Scroll-Triggered Fade-In (for elements *without* parallax: Hero & Contact) ---
+        const observerOptions = {
+            root: null, 
+            rootMargin: '0px',
+            threshold: 0.15 
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('section-fade-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        fadeInElements.forEach(element => {
+            observer.observe(element);
+        });
+
+
+        // --- 3. CV Parallax Zoom Effect (Custom Scroll Handler) ---
+        function handleCVParallax() {
+            if (!cvSection || !cvCard) return;
+
+            const rect = cvSection.getBoundingClientRect();
+            const sectionHeight = cvSection.offsetHeight;
+            const viewportHeight = window.innerHeight;
+            
+            // Calculate how far the section is scrolled into the viewport (0 to 1)
+            let scrollProgress = (viewportHeight - rect.top) / (sectionHeight + viewportHeight);
+            
+            if (scrollProgress >= 0 && scrollProgress <= 1) {
+                // We are inside the section's visible scroll range
+
+                // Ensure initial opacity is 1 (fade-in completed)
+                cvCard.classList.add('section-fade-in'); 
+                
+                // Calculate zoom progress: 0 (start) -> 1 (middle) -> 0 (end)
+                // This creates the zoom-in, hold, zoom-out effect over the section's scroll
+                let zoomProgress = Math.min(scrollProgress * 2, 2 - scrollProgress * 2); 
+                zoomProgress = Math.min(Math.max(zoomProgress, 0), 1); // Clamp between 0 and 1
+
+                // Parallax Zoom: Scale between 0.9 (initial/final) and 1.0 (center)
+                const minScale = 0.9;
+                const maxScale = 1.0;
+                const scale = minScale + (maxScale - minScale) * zoomProgress;
+                
+                // Tilt back to flat as it centers: 1 deg (start/end) -> 0 deg (center)
+                const rotation = 1 - zoomProgress; 
+                
+                // Apply combined transformations with no transition (instant update on scroll)
+                cvCard.style.transition = 'none';
+                cvCard.style.transform = `translateY(0px) rotateX(${rotation}deg) scale(${scale})`;
+            } else if (rect.top > viewportHeight && cvCard.classList.contains('section-fade-in')) {
+                // When scrolling UP and CV is now out of view, reset to initial state
+                cvCard.style.transition = 'opacity 3s ease-out, transform 0.8s ease-out';
+                cvCard.style.transform = `translateY(50px) rotateX(1deg) scale(0.9)`;
+                cvCard.classList.remove('section-fade-in'); 
+            } else if (rect.top > viewportHeight && !cvCard.classList.contains('section-fade-in')) {
+                // Ensure initial state is set before scrolling down
+                cvCard.style.transition = 'opacity 1s ease-out, transform 0.8s ease-out';
+                cvCard.style.transform = `translateY(50px) rotateX(1deg) scale(0.9)`;
+            }
+        }
+        
+        window.addEventListener('scroll', handleCVParallax);
+        // Call once on load
+        handleCVParallax();
+    });
+    </script>
+
+</body>
+</html>
